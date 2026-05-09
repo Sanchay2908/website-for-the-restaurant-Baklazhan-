@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Пусто = авто: с диска → http://127.0.0.1:5000; с server.py — тот же сайт. Другой порт: content="http://127.0.0.1:8080" -->
+    <meta name="baklazhan-api" content="">
+    <!-- Фото блюд: оптимально 1200×750 px (соотношение ~16:10), не меньше 800×500; JPG, WebP или PNG. Положите файл в папку images/ и укажите имя в меню (js) или в БД при запуске через server.py -->
+    <title>Ресторан «Баклажан»</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="file-mode-banner" class="file-mode-banner hidden" role="status">
+        Страница открыта с диска: регистрация и заказы уходят на сервер в <code>restaurant.db</code>, если запущен <code>py server.py</code>
+        (по умолчанию <strong>http://127.0.0.1:5000</strong>). Порт можно сменить в <code>&lt;meta name="baklazhan-api" …&gt;</code> в начале файла.
+    </div>
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo">
+                <span class="logo-emoji" aria-hidden="true">🍆</span>
+                <span class="logo-text">Баклажан</span>
+            </div>
+            <nav class="nav">
+                <button type="button" class="nav-link active" data-section="menu">Меню</button>
+                <button type="button" class="nav-link" data-section="about">О нас</button>
+                <button type="button" class="nav-link" data-section="cart">Корзина</button>
+                <button type="button" class="nav-link auth-toggle" id="auth-toggle">
+                    <span class="auth-text" id="auth-label">Войти</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <section id="menu-section" class="section active">
+            <div class="container">
+                <h1 class="page-title">Меню</h1>
+                <p class="page-lead">Выберите блюдо. Чтобы добавить в корзину и указать ингредиенты для исключения, <strong>войдите в аккаунт</strong>.</p>
+                <div id="menu-guest-hint" class="hint-banner hidden">Войдите или зарегистрируйтесь, чтобы собирать заказ в корзину.</div>
+                <div id="menu-grid" class="menu-grid"></div>
+            </div>
+        </section>
+
+        <section id="about-section" class="section">
+            <div class="container about-page">
+                <h1 class="page-title">О нас</h1>
+                <article class="about-story">
+                    <h2>История ресторана «Баклажан»</h2>
+                    <p class="about-tagline">От маленькой кухни к звезде Мишлен 🍆✨</p>
+
+                    <h3>Наши скромные начала</h3>
+                    <p>Всё началось в 2018 году на крошечной кухне в московском гараже. Пара — шеф-повар Санчай и ресторатор Екатерина — решили готовить баклажаны по семейным рецептам бабушек. Первый «ресторан» помещался в 15 кв.м., столы собирали из поддонов, а меню состояло из 3 блюд. Но уже через месяц сарафанное радио разнесло славу о «баклажанном чуде».</p>
+
+                    <h3>Прорыв и первые трудности</h3>
+                    <p>В 2020 году открыли первый полноценный зал на 12 мест. Пандемия чуть не разрушила мечту, но доставка спасла бизнес. За год сделали 5000 заказов! В 2022-м переехали в центр Москвы на улицу Тверскую — зал на 80 мест с открытой кухней стал настоящей сенсацией.</p>
+
+                    <h3>Звезда Мишлен и признание</h3>
+                    <p>Кульминация наступила в октябре 2024 года: ресторан «Баклажан» получил 1 звезду Мишлен — первую в России за инновационное использование баклажана в высокой кухне! Инспекторы отметили «неожиданное сочетание традиций и авангарда». Сейчас нас посещают звёзды шоу-бизнеса, политики и 300 гостей ежедневно.</p>
+
+                    <h3>Наши достижения</h3>
+                    <ul class="about-achievements">
+                        <li>500,000+ довольных гостей</li>
+                        <li>5 лет безупречной репутации</li>
+                        <li>1 звезда Мишлен (2024)</li>
+                        <li>Лучший стартап ресторана (Forbes 2023)</li>
+                    </ul>
+                    <p class="about-closing">От гаража до мирового признания — вкус, который покорил столицу!</p>
+                </article>
+
+                <footer class="about-contacts">
+                    <h2>Контакты</h2>
+                    <div class="contacts-grid">
+                        <div><strong>Email</strong><br><a href="mailto:info@baklazhan.ru">info@baklazhan.ru</a></div>
+                        <div><strong>Телефон</strong><br><a href="tel:+9999999999">+999 999 99 99</a></div>
+                        <div><strong>Режим работы</strong><br>Пт–Вс 9:00–22:00</div>
+                        <div><strong>Мы находимся</strong><br>
+                            <a href="https://yandex.ru/maps/?text=%D0%A2%D0%B2%D0%B5%D1%80%D1%81%D0%BA%D0%B0%D1%8F%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C%2031%2C%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0" target="_blank" rel="noopener noreferrer">Тверская улица, 31 — открыть на Яндекс.Картах</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+        <section id="cart-section" class="section">
+            <div class="container">
+                <h1 class="page-title">Корзина</h1>
+                <div id="cart-locked" class="hint-banner">
+                    Войдите в аккаунт, чтобы оформить заказ и оплатить.
+                </div>
+                <div id="cart-content" class="hidden">
+                    <ul id="cart-lines" class="cart-lines"></ul>
+                    <div class="cart-summary">
+                        <p class="cart-total">Итого: <span id="cart-total">0</span> ₽</p>
+                        <fieldset class="payment-fieldset">
+                            <legend>Способ оплаты</legend>
+                            <label class="radio-row"><input type="radio" name="payment" value="card" checked> Банковская карта</label>
+                            <label class="radio-row"><input type="radio" name="payment" value="cash"> Наличными</label>
+                        </fieldset>
+                        <button type="button" class="btn-primary" id="checkout-btn">Оплатить заказ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="auth-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-content auth-modal-inner" role="dialog" aria-labelledby="modal-title">
+            <button type="button" class="modal-close" data-close-modal aria-label="Закрыть">&times;</button>
+            <div class="auth-card">
+                <h2 id="modal-title">Аккаунт</h2>
+                <div class="tabs">
+                    <button type="button" class="tab-btn active" data-tab="login">Вход</button>
+                    <button type="button" class="tab-btn" data-tab="register">Регистрация</button>
+                </div>
+                <form id="login-form" class="auth-form active">
+                    <div class="input-group">
+                        <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+                        <span class="input-icon">📧</span>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="login-password" placeholder="Пароль" required autocomplete="current-password">
+                        <span class="input-icon">🔒</span>
+                    </div>
+                    <button type="submit" class="auth-btn primary">Войти</button>
+                </form>
+                <form id="register-form" class="auth-form">
+                    <div class="input-group">
+                        <input type="text" id="reg-name" placeholder="Имя" required autocomplete="name">
+                        <span class="input-icon">👤</span>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="reg-email" placeholder="Email" required autocomplete="email">
+                        <span class="input-icon">📧</span>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="reg-password" placeholder="Пароль (от 6 символов)" required autocomplete="new-password">
+                        <span class="input-icon">🔒</span>
+                    </div>
+                    <button type="submit" class="auth-btn primary">Зарегистрироваться</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="dish-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-content dish-modal-inner" role="dialog" aria-labelledby="dish-modal-title">
+            <button type="button" class="modal-close" data-close-modal aria-label="Закрыть">&times;</button>
+            <div class="dish-modal-body">
+                <img id="dish-modal-img" src="" alt="">
+                <div>
+                    <h2 id="dish-modal-title"></h2>
+                    <p id="dish-modal-desc" class="dish-modal-desc"></p>
+                    <p id="dish-modal-price" class="dish-modal-price"></p>
+                    <div id="dish-ingredients-block" class="hidden">
+                        <h3>Убрать из блюда</h3>
+                        <div id="dish-ingredients-list" class="ingredients-list"></div>
+                    </div>
+                    <div id="dish-reco-block" class="reco-block">
+                        <h3>Может быть вам будет интересно</h3>
+                        <div id="dish-reco-list" class="reco-list"></div>
+                    </div>
+                    <div class="dish-modal-actions">
+                        <button type="button" class="btn-secondary" data-close-modal>Закрыть</button>
+                        <button type="button" class="btn-primary hidden" id="dish-add-cart">В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-panel" class="chat-panel">
+        <button type="button" class="chat-toggle" id="chat-toggle" aria-expanded="false" aria-controls="chat-window">
+            💬 Чат поддержки
+        </button>
+        <div id="chat-window" class="chat-window hidden">
+            <div class="chat-header">
+                <span class="chat-header-title">Поддержка «Баклажан»</span>
+                <button type="button" class="chat-close" id="chat-close" aria-label="Закрыть чат">&times;</button>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="chat-input" placeholder="Напишите сообщение…" autocomplete="off">
+                <button type="submit">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+    <script src="app.js"></script>
+</body>
+</html>
